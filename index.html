@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#0284C7">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Dry Day - Laundry Drying Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #0284C7;
+      --primary-light: #0EA5E9;
+      --accent: #F59E0B;
+      --accent-warm: #D97706;
+      --bg: #F0F9FF;
+      --fg: #0F172A;
+      --card: #FFFFFF;
+      --card-fg: #0F172A;
+      --muted: #EFF7FB;
+      --muted-fg: #64748B;
+      --border: #E0F0F8;
+      --destructive: #DC2626;
+      --success: #059669;
+      --warning: #D97706;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.1);
+      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(80px + var(--safe-bottom));
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .header-location {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .lang-toggle {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: background 0.2s;
+      touch-action: manipulation;
+      min-height: 44px;
+      min-width: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lang-toggle:hover, .lang-toggle:active { background: rgba(255,255,255,0.3); }
+    .lang-toggle:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
+    /* Main container */
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: fadeInUp 0.35s ease-out both;
+    }
+    .card-header {
+      padding: 16px 20px 8px;
+    }
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted-fg);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .card-body {
+      padding: 8px 20px 20px;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card, .verdict-card { animation: none; }
+    }
+
+    /* Verdict card */
+    .verdict-card {
+      text-align: center;
+      padding: 28px 24px;
+      animation: fadeInUp 0.4s ease-out both;
+      animation-delay: 0.05s;
+    }
+    .verdict-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+    .verdict-icon.good { background: #ECFDF5; }
+    .verdict-icon.caution { background: #FFFBEB; }
+    .verdict-icon.bad { background: #FEF2F2; }
+
+    .verdict-text {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+    .verdict-sub {
+      font-size: 0.95rem;
+      color: var(--muted-fg);
+      line-height: 1.5;
+    }
+
+    /* Weather grid */
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .weather-item {
+      text-align: center;
+      padding: 12px 4px;
+      background: var(--muted);
+      border-radius: var(--radius-sm);
+    }
+    .weather-item .label {
+      font-size: 0.7rem;
+      color: var(--muted-fg);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .weather-item .value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--fg);
+    }
+    .weather-item .unit {
+      font-size: 0.7rem;
+      color: var(--muted-fg);
+      font-weight: 500;
+    }
+    .weather-item .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .dot-good { background: var(--success); }
+    .dot-caution { background: var(--warning); }
+    .dot-bad { background: var(--destructive); }
+
+    /* Drying estimate */
+    .drying-estimate {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0 0;
+    }
+    .drying-time-big {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .drying-time-big .time-unit {
+      font-size: 0.9rem;
+      color: var(--muted-fg);
+      font-weight: 500;
+    }
+    .drying-details {
+      font-size: 0.85rem;
+      color: var(--muted-fg);
+      line-height: 1.5;
+    }
+    .drying-details strong { color: var(--fg); font-weight: 600; }
+
+    /* Item selector */
+    .item-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .item-btn {
+      background: var(--muted);
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 12px 6px;
+      text-align: center;
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted-fg);
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .item-btn:hover { background: var(--border); }
+    .item-btn:active { transform: scale(0.96); }
+    .item-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .item-btn.active {
+      border-color: var(--primary);
+      background: #EFF6FF;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .item-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Forecast timeline */
+    .forecast-row {
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .forecast-hour {
+      flex: 0 0 auto;
+      width: 60px;
+      text-align: center;
+      padding: 10px 4px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      transition: background 0.2s;
+    }
+    .forecast-hour .hour-label {
+      font-weight: 600;
+      color: var(--fg);
+      margin-bottom: 4px;
+    }
+    .forecast-hour .hour-icon {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+      line-height: 1;
+    }
+    .forecast-hour .hour-temp {
+      font-weight: 700;
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
+    }
+    .forecast-hour .hour-rain {
+      color: var(--primary);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    .forecast-hour.rain-risk {
+      background: #FEF3C7;
+    }
+    .forecast-hour.current-hour {
+      background: #EFF6FF;
+      border: 1px solid var(--primary);
+    }
+
+    /* Warning banner */
+    .warning-banner {
+      background: #FEF3C7;
+      border: 1px solid #FDE68A;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: #92400E;
+      line-height: 1.5;
+    }
+    .warning-banner.danger {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #991B1B;
+    }
+    .warning-banner svg {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+    }
+
+    /* Timer section */
+    .timer-section {
+      text-align: center;
+      padding: 8px 0;
+    }
+    .timer-display {
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .timer-display.running { color: var(--primary); }
+    .timer-display.done { color: var(--success); }
+
+    .timer-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .btn {
+      font-family: var(--font);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      box-shadow: 0 2px 8px rgba(2,132,199,0.3);
+    }
+    .btn-primary:hover { box-shadow: 0 4px 12px rgba(2,132,199,0.4); }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: default;
+      transform: none;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--muted); }
+
+    .btn-danger {
+      background: var(--destructive);
+      color: white;
+    }
+
+    .btn-sm {
+      font-size: 0.8rem;
+      padding: 8px 16px;
+      min-height: 40px;
+    }
+
+    /* Best window card */
+    .best-window {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .best-window-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .best-window-icon.now {
+      background: #ECFDF5;
+    }
+    .best-window-icon.later {
+      background: #EFF6FF;
+    }
+    .best-window-text {
+      flex: 1;
+    }
+    .best-window-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted-fg);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+    .best-window-time {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--fg);
+    }
+    .best-window-detail {
+      font-size: 0.8rem;
+      color: var(--muted-fg);
+      margin-top: 1px;
+    }
+
+    /* Dryer button */
+    .btn-start-dry {
+      width: 100%;
+      padding: 20px 24px;
+      font-size: 1.15rem;
+      min-height: 64px;
+      border-radius: 14px;
+      letter-spacing: 0.01em;
+    }
+    .dryer-hint {
+      font-size: 0.82rem;
+      color: var(--muted-fg);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+    .dryer-status-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .dryer-done-by {
+      font-size: 0.9rem;
+      color: var(--muted-fg);
+      margin-top: 4px;
+    }
+    .dryer-done-by strong {
+      color: var(--fg);
+      font-weight: 600;
+    }
+    .dryer-done-icon {
+      margin-bottom: 12px;
+    }
+    .dryer-done-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    /* Air quality */
+    .aqi-bar {
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .aqi-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    .aqi-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted-fg);
+    }
+
+    /* Refresh button / status */
+    .refresh-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted-fg);
+      padding: 0 4px;
+    }
+    .refresh-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 8px;
+      touch-action: manipulation;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .refresh-btn:hover { background: var(--muted); }
+    .refresh-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .refresh-btn svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.3s;
+    }
+    .refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Loading state */
+    .loading-skeleton {
+      background: linear-gradient(90deg, var(--muted) 25%, var(--border) 50%, var(--muted) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+      height: 20px;
+      margin-bottom: 8px;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* Error state */
+    .error-state {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--muted-fg);
+    }
+    .error-state svg {
+      width: 48px;
+      height: 48px;
+      color: var(--destructive);
+      margin-bottom: 12px;
+    }
+
+    /* Notification permission prompt */
+    .notif-prompt {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+    }
+    .notif-prompt .btn { white-space: nowrap; }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 24px 20px;
+      font-size: 0.72rem;
+      color: var(--muted-fg);
+    }
+
+    /* Responsive */
+    @media (min-width: 768px) {
+      .container { padding: 24px; gap: 20px; }
+      .weather-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-row">
+      <div>
+        <h1 id="app-title">Dry Day</h1>
+        <div class="header-location" id="location-text">Songbuk-gu, Seoul</div>
+      </div>
+      <button class="lang-toggle" id="lang-btn" onclick="toggleLang()" aria-label="Switch language">
+        EN / KO
+      </button>
+    </div>
+  </header>
+
+  <main class="container" id="main-content">
+    <!-- Loading state -->
+    <div id="loading-state">
+      <div class="card">
+        <div class="card-body" style="padding:24px;">
+          <div class="loading-skeleton" style="width:60%;height:28px;"></div>
+          <div class="loading-skeleton" style="width:90%;"></div>
+          <div class="loading-skeleton" style="width:75%;"></div>
+          <div class="loading-skeleton" style="width:40%;margin-top:16px;height:24px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- App content (hidden until loaded) -->
+    <div id="app-content" style="display:none;">
+
+      <!-- Verdict -->
+      <div class="card verdict-card" id="verdict-card">
+        <div class="verdict-icon" id="verdict-icon"></div>
+        <div class="verdict-text" id="verdict-text"></div>
+        <div class="verdict-sub" id="verdict-sub"></div>
+      </div>
+
+      <!-- Warnings -->
+      <div id="warnings-container"></div>
+
+      <!-- Best drying window -->
+      <div class="card" id="best-window-card" style="animation-delay:0.08s; display:none;">
+        <div class="card-body" style="padding:16px 20px;">
+          <div id="best-window-content"></div>
+        </div>
+      </div>
+
+      <!-- Weather conditions -->
+      <div class="card" style="animation-delay:0.1s">
+        <div class="card-header">
+          <div class="card-title" data-i18n="weather_now">Current weather</div>
+        </div>
+        <div class="card-body">
+          <div class="weather-grid" id="weather-grid"></div>
+        </div>
+      </div>
+
+      <!-- Drying estimate -->
+      <div class="card" style="animation-delay:0.15s">
+        <div class="card-header">
+          <div class="card-title" data-i18n="drying_estimate">Estimated drying time</div>
+        </div>
+        <div class="card-body">
+          <div class="drying-estimate" id="drying-estimate"></div>
+        </div>
+      </div>
+
+      <!-- Item type selector -->
+      <div class="card" style="animation-delay:0.2s">
+        <div class="card-header">
+          <div class="card-title" data-i18n="what_drying">What are you drying?</div>
+        </div>
+        <div class="card-body">
+          <div class="item-selector" id="item-selector"></div>
+        </div>
+      </div>
+
+      <!-- Hourly forecast -->
+      <div class="card" style="animation-delay:0.25s">
+        <div class="card-header">
+          <div class="card-title" data-i18n="forecast_today">Today's forecast</div>
+        </div>
+        <div class="card-body">
+          <div class="forecast-row" id="forecast-row"></div>
+        </div>
+      </div>
+
+      <!-- Air quality -->
+      <div class="card" style="animation-delay:0.3s">
+        <div class="card-header">
+          <div class="card-title" data-i18n="air_quality">Air quality</div>
+        </div>
+        <div class="card-body" id="air-quality-body"></div>
+      </div>
+
+      <!-- Dryer -->
+      <div class="card" style="animation-delay:0.35s">
+        <div class="card-body">
+          <div id="notif-prompt" class="notif-prompt" style="display:none; margin-bottom:16px;">
+            <span data-i18n="notif_prompt">Get a notification when your laundry is done?</span>
+            <button class="btn btn-primary btn-sm" onclick="requestNotifPermission()" data-i18n="allow">Allow</button>
+          </div>
+          <div class="timer-section" id="dryer-section">
+            <!-- Idle state: big Start Dry button -->
+            <div id="dryer-idle">
+              <button class="btn btn-primary btn-start-dry" id="start-dry-btn" onclick="startDry()" data-i18n="start_dry">Start Dry</button>
+              <div class="dryer-hint" id="dryer-hint"></div>
+            </div>
+            <!-- Running state: countdown + done-by time -->
+            <div id="dryer-running" style="display:none;">
+              <div class="dryer-status-label" id="dryer-status-label" data-i18n="drying_in_progress">Drying in progress...</div>
+              <div class="timer-display running" id="timer-display">00:00:00</div>
+              <div class="dryer-done-by" id="dryer-done-by"></div>
+              <button class="btn btn-outline btn-sm" onclick="cancelDry()" data-i18n="cancel_dry" style="margin-top:12px;">Cancel</button>
+            </div>
+            <!-- Done state -->
+            <div id="dryer-done" style="display:none;">
+              <div class="dryer-done-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <div class="dryer-done-text" data-i18n="laundry_done">Your laundry is dry!</div>
+              <button class="btn btn-primary btn-sm" onclick="resetDry()" data-i18n="done_ok" style="margin-top:12px;">OK</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Refresh -->
+      <div class="refresh-row">
+        <span id="last-updated"></span>
+        <button class="refresh-btn" id="refresh-btn" onclick="refreshData()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+          <span data-i18n="refresh">Refresh</span>
+        </button>
+      </div>
+
+      <div class="footer" id="footer-text">
+        Weather data from Open-Meteo. Air quality data from Open-Meteo.
+      </div>
+
+    </div><!-- /app-content -->
+  </main>
+
+  <script>
+    // =================== CONFIG ===================
+    const SONGBUK_LAT = 37.5894;
+    const SONGBUK_LON = 127.0167;
+
+    // =================== i18n ===================
+    let currentLang = localStorage.getItem('dryday-lang') || 'en';
+
+    const i18n = {
+      en: {
+        app_title: 'Dry Day',
+        location: 'Songbuk-gu, Seoul',
+        weather_now: 'Current weather',
+        drying_estimate: 'Estimated drying time',
+        what_drying: 'What are you drying?',
+        forecast_today: "Today's forecast",
+        air_quality: 'Air quality',
+        start_dry: 'Start Dry',
+        cancel_dry: 'Cancel',
+        drying_in_progress: 'Drying in progress...',
+        done_by: 'Done by',
+        laundry_done: 'Your laundry is dry!',
+        done_ok: 'OK',
+        dryer_hint: 'Estimated time:',
+        next_good_window: 'Next good window',
+        try_after: 'Try hanging after',
+        refresh: 'Refresh',
+        updated: 'Updated',
+        allow: 'Allow',
+        notif_prompt: 'Get a notification when your laundry is done?',
+        // Item types
+        regular: 'Regular clothes',
+        towels: 'Thick towels',
+        blankets: 'Blankets',
+        bedsheets: 'Bedsheets',
+        swimwear: 'Swimwear',
+        comforters: 'Comforters',
+        // Weather labels
+        temp: 'Temp',
+        humidity: 'Humidity',
+        wind: 'Wind',
+        uv: 'UV Index',
+        rain_chance: 'Rain',
+        dust: 'Dust',
+        // Verdicts
+        verdict_great: 'Great day to dry outside',
+        verdict_good: 'Fine for drying, keep an eye on it',
+        verdict_caution: 'Possible, but not ideal',
+        verdict_bad: 'Not a good time to hang clothes out',
+        verdict_rain: "Rain is coming -- don't hang clothes now",
+        verdict_night_ok: 'Overnight drying works, humidity is low enough',
+        verdict_night_humid: 'Too humid for overnight drying',
+        verdict_dust_bad: 'Dust levels are high -- clothes will get dirty',
+        // Drying
+        dry_by: 'Dry by around',
+        bring_in_by: 'Bring in by',
+        rain_warning: 'Rain expected at',
+        not_enough_time: "There won't be enough time to dry before the rain.",
+        tight_window: "Tight window. Start now and bring them in by",
+        hours: 'hrs',
+        minutes: 'min',
+        //
+        // Air quality
+        aqi_good: 'Good',
+        aqi_moderate: 'Moderate',
+        aqi_unhealthy_sensitive: 'Unhealthy for sensitive',
+        aqi_unhealthy: 'Unhealthy',
+        aqi_very_unhealthy: 'Very unhealthy',
+        aqi_hazardous: 'Hazardous',
+        pm25: 'PM2.5',
+        pm10: 'PM10',
+        // Footer
+        footer: 'Weather data from Open-Meteo. Air quality data from Open-Meteo.',
+        // Best time
+        best_time: 'Best time to hang today',
+        now: 'Now',
+        // Error
+        error_title: 'Could not load weather data',
+        error_retry: 'Try again',
+      },
+      ko: {
+        app_title: 'Dry Day',
+        location: '서울 성북구',
+        weather_now: '현재 날씨',
+        drying_estimate: '예상 건조 시간',
+        what_drying: '무엇을 말리시나요?',
+        forecast_today: '오늘 날씨 예보',
+        air_quality: '공기질',
+        start_dry: '건조 시작',
+        cancel_dry: '취소',
+        drying_in_progress: '건조 중...',
+        done_by: '완료 예상',
+        laundry_done: '빨래가 다 말랐어요!',
+        done_ok: '확인',
+        dryer_hint: '예상 시간:',
+        next_good_window: '다음 건조 가능 시간',
+        try_after: '이 시간 이후에 널어보세요',
+        refresh: '새로고침',
+        updated: '업데이트',
+        allow: '허용',
+        notif_prompt: '빨래가 다 마르면 알림을 받으시겠어요?',
+        regular: '일반 옷',
+        towels: '두꺼운 수건',
+        blankets: '담요',
+        bedsheets: '침대 시트',
+        swimwear: '수영복',
+        comforters: '이불',
+        temp: '기온',
+        humidity: '습도',
+        wind: '바람',
+        uv: '자외선',
+        rain_chance: '강수',
+        dust: '미세먼지',
+        verdict_great: '빨래 말리기 좋은 날이에요',
+        verdict_good: '건조 가능하지만 상태를 확인하세요',
+        verdict_caution: '가능하긴 하지만 조건이 좋지 않아요',
+        verdict_bad: '밖에 빨래를 널기 좋지 않아요',
+        verdict_rain: '비가 올 예정이에요. 빨래를 널지 마세요',
+        verdict_night_ok: '습도가 낮아서 밤새 건조 가능해요',
+        verdict_night_humid: '습도가 높아 밤에 말리기 어려워요',
+        verdict_dust_bad: '미세먼지가 심해요. 옷이 더러워질 수 있어요',
+        dry_by: '건조 예상 시간',
+        bring_in_by: '이 시간까지 걷으세요',
+        rain_warning: '비 예상 시간',
+        not_enough_time: '비가 오기 전에 마를 시간이 부족해요.',
+        tight_window: '시간이 빠듯해요. 지금 널고 이 시간까지 걷으세요',
+        hours: '시간',
+        minutes: '분',
+        //
+        aqi_good: '좋음',
+        aqi_moderate: '보통',
+        aqi_unhealthy_sensitive: '민감군 주의',
+        aqi_unhealthy: '나쁨',
+        aqi_very_unhealthy: '매우 나쁨',
+        aqi_hazardous: '위험',
+        pm25: '초미세먼지',
+        pm10: '미세먼지',
+        footer: '날씨 데이터: Open-Meteo, 공기질 데이터: Open-Meteo',
+        best_time: '오늘 빨래 널기 가장 좋은 시간',
+        now: '지금',
+        error_title: '날씨 데이터를 불러올 수 없습니다',
+        error_retry: '다시 시도',
+      }
+    };
+
+    function t(key) { return i18n[currentLang][key] || i18n['en'][key] || key; }
+
+    function toggleLang() {
+      currentLang = currentLang === 'en' ? 'ko' : 'en';
+      localStorage.setItem('dryday-lang', currentLang);
+      applyLang();
+      if (weatherData) renderAll();
+    }
+
+    function applyLang() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+      document.getElementById('app-title').textContent = t('app_title');
+      document.getElementById('location-text').textContent = t('location');
+    }
+
+    // =================== ITEM TYPES ===================
+    const ITEM_TYPES = [
+      { id: 'regular', dryFactor: 1.0, icon: 'shirt' },
+      { id: 'towels', dryFactor: 1.8, icon: 'towel' },
+      { id: 'blankets', dryFactor: 2.5, icon: 'blanket' },
+      { id: 'bedsheets', dryFactor: 1.3, icon: 'sheet' },
+      { id: 'swimwear', dryFactor: 0.5, icon: 'swim' },
+      { id: 'comforters', dryFactor: 3.2, icon: 'comforter' },
+    ];
+
+    let selectedItem = localStorage.getItem('dryday-item') || 'regular';
+
+    const ITEM_ICONS = {
+      shirt: '<svg viewBox="0 0 24 24"><path d="M14.5 2L18 6l-2 1V20a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7L6 6l3.5-4h5Z"/><path d="M9.5 2C10 4 11 5 12 5s2-1 2.5-3"/></svg>',
+      towel: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/><line x1="9" y1="3" x2="9" y2="21"/></svg>',
+      blanket: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14c3-2 6 1 9-1s6 1 9-1"/><line x1="3" y1="9" x2="21" y2="9"/></svg>',
+      sheet: '<svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M4 6h16"/><path d="M4 18h16"/><path d="M12 6v12"/></svg>',
+      swim: '<svg viewBox="0 0 24 24"><path d="M4 18c1.5-1.5 3-2 5 0s3.5 1.5 5 0 3-1.5 5 0"/><path d="M7 13l3-8h4l3 8"/><circle cx="12" cy="4" r="1"/></svg>',
+      comforter: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 12h20"/><path d="M8 5v14"/><path d="M16 5v14"/></svg>',
+    };
+
+    // =================== WEATHER DATA ===================
+    let weatherData = null;
+    let airQualityData = null;
+
+    async function fetchWeatherData() {
+      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${SONGBUK_LAT}&longitude=${SONGBUK_LON}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation_probability,precipitation,weather_code,uv_index,is_day&daily=sunrise,sunset&timezone=Asia/Seoul&forecast_days=2`;
+      const airUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${SONGBUK_LAT}&longitude=${SONGBUK_LON}&hourly=pm10,pm2_5,us_aqi,dust&timezone=Asia/Seoul&forecast_days=2`;
+
+      const [weatherRes, airRes] = await Promise.all([
+        fetch(weatherUrl),
+        fetch(airUrl)
+      ]);
+
+      if (!weatherRes.ok) throw new Error('Weather fetch failed');
+
+      weatherData = await weatherRes.json();
+      if (airRes.ok) {
+        airQualityData = await airRes.json();
+      }
+    }
+
+    // =================== DRYING CALCULATION ===================
+    function getCurrentHourIndex() {
+      const now = new Date();
+      const times = weatherData.hourly.time;
+      let best = 0;
+      let bestDiff = Infinity;
+      for (let i = 0; i < times.length; i++) {
+        const diff = Math.abs(new Date(times[i]) - now);
+        if (diff < bestDiff) { bestDiff = diff; best = i; }
+      }
+      return best;
+    }
+
+    function getWeatherIcon(code, isDay) {
+      // WMO weather codes to simple icons
+      if (code <= 1) return isDay ? '&#9728;&#65039;' : '&#127769;';   // clear
+      if (code <= 3) return isDay ? '&#9925;' : '&#9729;&#65039;';      // partly cloudy / cloudy
+      if (code <= 48) return '&#127787;&#65039;';                         // fog
+      if (code <= 57) return '&#127782;&#65039;';                         // drizzle
+      if (code <= 67) return '&#127783;&#65039;';                         // rain
+      if (code <= 77) return '&#10052;&#65039;';                          // snow
+      if (code <= 82) return '&#127783;&#65039;';                         // rain showers
+      if (code <= 86) return '&#10052;&#65039;';                          // snow showers
+      return '&#9889;';                                                    // thunderstorm
+    }
+
+    function calculateDryingTime(temp, humidity, windSpeed, uvIndex, isDay, itemFactor) {
+      // Base drying time in minutes for regular clothes at 25C, 50% humidity, 10km/h wind, sunny
+      let baseMinutes = 180; // 3 hours baseline
+
+      // Temperature factor: lower temp = slower drying
+      // Reference: 25C. Every 5C below adds ~25%, every 5C above subtracts ~15%
+      const tempFactor = 1 + (25 - temp) * 0.05;
+
+      // Humidity factor: higher humidity = much slower drying
+      // At 40% humidity = 0.8x, at 70% = 1.5x, at 90% = 3x
+      let humidityFactor;
+      if (humidity <= 40) humidityFactor = 0.7 + (humidity / 40) * 0.3;
+      else if (humidity <= 60) humidityFactor = 1.0 + ((humidity - 40) / 20) * 0.4;
+      else if (humidity <= 80) humidityFactor = 1.4 + ((humidity - 60) / 20) * 1.0;
+      else humidityFactor = 2.4 + ((humidity - 80) / 20) * 1.5;
+
+      // Wind factor: more wind = faster
+      let windFactor;
+      if (windSpeed >= 20) windFactor = 0.5;
+      else if (windSpeed >= 10) windFactor = 0.65 + (20 - windSpeed) / 10 * 0.15;
+      else windFactor = 0.8 + (10 - windSpeed) / 10 * 0.4;
+
+      // UV/Sun factor: direct sun helps a lot
+      let sunFactor = 1.0;
+      if (isDay && uvIndex >= 6) sunFactor = 0.6;
+      else if (isDay && uvIndex >= 3) sunFactor = 0.75;
+      else if (isDay) sunFactor = 0.9;
+      else sunFactor = 1.4; // nighttime
+
+      const totalMinutes = baseMinutes * tempFactor * humidityFactor * windFactor * sunFactor * itemFactor;
+      return Math.round(Math.max(30, Math.min(totalMinutes, 1440))); // clamp 30min to 24hrs
+    }
+
+    function findRainWindow(startIndex, hoursAhead) {
+      const hourly = weatherData.hourly;
+      for (let i = startIndex; i < Math.min(startIndex + hoursAhead, hourly.time.length); i++) {
+        if (hourly.precipitation_probability[i] >= 50 || hourly.precipitation[i] > 0.5) {
+          return { index: i, time: new Date(hourly.time[i]) };
+        }
+      }
+      return null;
+    }
+
+    function findBestDryingWindow() {
+      const now = new Date();
+      const hourly = weatherData.hourly;
+      const currentIdx = getCurrentHourIndex();
+      let bestScore = -Infinity;
+      let bestIdx = currentIdx;
+
+      // Look ahead up to 12 hours
+      const endIdx = Math.min(currentIdx + 12, hourly.time.length);
+      for (let i = currentIdx; i < endIdx; i++) {
+        const temp = hourly.temperature_2m[i];
+        const humidity = hourly.relative_humidity_2m[i];
+        const wind = hourly.wind_speed_10m[i];
+        const uv = hourly.uv_index[i] || 0;
+        const rainProb = hourly.precipitation_probability[i] || 0;
+        const isDay = hourly.is_day[i];
+
+        // Score: prefer low humidity, high temp, high wind, high UV, low rain probability
+        let score = 0;
+        score += (100 - humidity) * 2;  // humidity matters most
+        score += temp * 1.5;
+        score += wind * 3;
+        score += uv * 8;
+        score -= rainProb * 3;
+        if (!isDay) score -= 30;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestIdx = i;
+        }
+      }
+      return bestIdx;
+    }
+
+    // =================== VERDICT LOGIC ===================
+    function getVerdict(currentIdx) {
+      const hourly = weatherData.hourly;
+      const temp = hourly.temperature_2m[currentIdx];
+      const humidity = hourly.relative_humidity_2m[currentIdx];
+      const wind = hourly.wind_speed_10m[currentIdx];
+      const uv = hourly.uv_index[currentIdx] || 0;
+      const rainProb = hourly.precipitation_probability[currentIdx] || 0;
+      const isDay = hourly.is_day[currentIdx];
+      const precip = hourly.precipitation[currentIdx] || 0;
+
+      const itemType = ITEM_TYPES.find(it => it.id === selectedItem);
+      const dryMinutes = calculateDryingTime(temp, humidity, wind, uv, isDay, itemType.dryFactor);
+
+      // Check for rain
+      const rainWindow = findRainWindow(currentIdx, 24);
+      const minutesUntilRain = rainWindow
+        ? (rainWindow.time - new Date()) / 60000
+        : null;
+
+      // Check air quality
+      let dustBad = false;
+      let pm25Val = 0, pm10Val = 0;
+      if (airQualityData) {
+        const aqIdx = currentIdx < airQualityData.hourly.time.length ? currentIdx : 0;
+        pm25Val = airQualityData.hourly.pm2_5[aqIdx] || 0;
+        pm10Val = airQualityData.hourly.pm10[aqIdx] || 0;
+        // Korean standards: PM2.5 > 35 is "bad", PM10 > 80 is "bad"
+        if (pm25Val > 35 || pm10Val > 80) dustBad = true;
+      }
+
+      let verdict, level, warnings = [];
+
+      // Active rain
+      if (precip > 0.5 || rainProb >= 80) {
+        verdict = 'verdict_rain';
+        level = 'bad';
+      }
+      // Dust too high
+      else if (dustBad) {
+        verdict = 'verdict_dust_bad';
+        level = 'bad';
+        warnings.push({ type: 'danger', text: pm25Val > 35
+          ? `${t('pm25')}: ${pm25Val.toFixed(0)} ug/m3`
+          : `${t('pm10')}: ${pm10Val.toFixed(0)} ug/m3`
+        });
+      }
+      // Rain coming and not enough time
+      else if (minutesUntilRain !== null && dryMinutes > minutesUntilRain) {
+        // Check if there's a tight window (at least 70% dry)
+        if (dryMinutes * 0.7 <= minutesUntilRain) {
+          verdict = 'verdict_caution';
+          level = 'caution';
+          const bringInTime = rainWindow.time;
+          warnings.push({
+            type: 'warning',
+            text: `${t('tight_window')} ${formatTime(bringInTime)}.`
+          });
+        } else {
+          verdict = 'verdict_bad';
+          level = 'bad';
+          warnings.push({
+            type: 'danger',
+            text: `${t('not_enough_time')} ${t('rain_warning')} ${formatTime(rainWindow.time)}.`
+          });
+        }
+      }
+      // Nighttime
+      else if (!isDay) {
+        if (humidity < 65) {
+          verdict = 'verdict_night_ok';
+          level = 'caution';
+        } else {
+          verdict = 'verdict_night_humid';
+          level = 'bad';
+        }
+      }
+      // Good conditions
+      else if (humidity < 55 && temp >= 15 && wind >= 5 && rainProb < 30) {
+        verdict = 'verdict_great';
+        level = 'good';
+      }
+      // Acceptable
+      else if (humidity < 70 && rainProb < 50) {
+        verdict = 'verdict_good';
+        level = 'good';
+      }
+      // High humidity but no rain
+      else {
+        verdict = 'verdict_caution';
+        level = 'caution';
+      }
+
+      // Rain warning even if drying is possible
+      if (minutesUntilRain !== null && level !== 'bad') {
+        const bringInTime = new Date(Date.now() + Math.min(dryMinutes, minutesUntilRain) * 60000);
+        warnings.push({
+          type: 'warning',
+          text: `${t('rain_warning')} ${formatTime(rainWindow.time)}. ${t('bring_in_by')} ${formatTime(bringInTime)}.`
+        });
+      }
+
+      // Always find the best/next good window
+      let nextGoodWindow = null;
+      if (level === 'bad') {
+        nextGoodWindow = findNextGoodWindow(currentIdx);
+      }
+
+      // Find the best overall window (even when conditions are OK)
+      const bestWindowIdx = findBestDryingWindow();
+      const bestWindowTime = new Date(weatherData.hourly.time[bestWindowIdx]);
+      const bestWindowIsNow = Math.abs(bestWindowTime - new Date()) < 3600000;
+      const bestWindowInfo = {
+        time: bestWindowTime,
+        isNow: bestWindowIsNow,
+        temp: hourly.temperature_2m[bestWindowIdx],
+        humidity: hourly.relative_humidity_2m[bestWindowIdx],
+        wind: hourly.wind_speed_10m[bestWindowIdx],
+        uv: hourly.uv_index[bestWindowIdx] || 0,
+      };
+
+      return { verdict, level, dryMinutes, warnings, temp, humidity, wind, uv, rainProb, isDay, nextGoodWindow, bestWindowInfo };
+    }
+
+    function findNextGoodWindow(fromIdx) {
+      const hourly = weatherData.hourly;
+      // Search up to 36 hours ahead
+      const endIdx = Math.min(fromIdx + 36, hourly.time.length);
+      for (let i = fromIdx + 1; i < endIdx; i++) {
+        const temp = hourly.temperature_2m[i];
+        const humidity = hourly.relative_humidity_2m[i];
+        const wind = hourly.wind_speed_10m[i];
+        const rainProb = hourly.precipitation_probability[i] || 0;
+        const precip = hourly.precipitation[i] || 0;
+        const isDay = hourly.is_day[i];
+
+        // Check air quality if available
+        let dustOk = true;
+        if (airQualityData && i < airQualityData.hourly.pm2_5.length) {
+          const pm25 = airQualityData.hourly.pm2_5[i] || 0;
+          const pm10 = airQualityData.hourly.pm10[i] || 0;
+          if (pm25 > 35 || pm10 > 80) dustOk = false;
+        }
+
+        // Conditions that count as "good enough"
+        const noRain = rainProb < 50 && precip < 0.5;
+        const humidityOk = humidity < 70;
+        const conditionsOk = noRain && humidityOk && dustOk;
+
+        if (conditionsOk) {
+          return {
+            time: new Date(hourly.time[i]),
+            isDay: isDay,
+            temp: temp,
+            humidity: humidity,
+          };
+        }
+      }
+      return null;
+    }
+
+    function formatTime(date) {
+      return date.toLocaleTimeString(currentLang === 'ko' ? 'ko-KR' : 'en-US', {
+        hour: 'numeric', minute: '2-digit', hour12: true
+      });
+    }
+
+    function formatDryTime(minutes) {
+      const hrs = Math.floor(minutes / 60);
+      const mins = minutes % 60;
+      if (hrs === 0) return `${mins} <span class="time-unit">${t('minutes')}</span>`;
+      if (mins === 0) return `${hrs} <span class="time-unit">${t('hours')}</span>`;
+      return `${hrs}<span class="time-unit">${t('hours')}</span> ${mins}<span class="time-unit">${t('minutes')}</span>`;
+    }
+
+    // =================== RENDERING ===================
+    function renderAll() {
+      applyLang();
+      const currentIdx = getCurrentHourIndex();
+      const result = getVerdict(currentIdx);
+
+      renderVerdict(result);
+      renderWarnings(result.warnings);
+      renderBestWindow(result);
+      renderWeatherGrid(currentIdx);
+      renderDryingEstimate(result);
+      renderItemSelector();
+      renderForecast(currentIdx);
+      renderAirQuality(currentIdx);
+      renderDryerHint(result);
+      renderLastUpdated();
+
+      document.getElementById('loading-state').style.display = 'none';
+      document.getElementById('app-content').style.display = '';
+    }
+
+    function renderVerdict(result) {
+      const iconEl = document.getElementById('verdict-icon');
+      const textEl = document.getElementById('verdict-text');
+      const subEl = document.getElementById('verdict-sub');
+
+      iconEl.className = 'verdict-icon ' + result.level;
+
+      const icons = {
+        good: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+        caution: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+        bad: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+      };
+      iconEl.innerHTML = icons[result.level];
+      textEl.textContent = t(result.verdict);
+
+      // Sub text
+      const dryByTime = new Date(Date.now() + result.dryMinutes * 60000);
+      if (result.level !== 'bad') {
+        subEl.textContent = `${t('dry_by')} ${formatTime(dryByTime)}`;
+      } else if (result.nextGoodWindow) {
+        const ngw = result.nextGoodWindow;
+        const timeStr = ngw.time.toLocaleDateString(currentLang === 'ko' ? 'ko-KR' : 'en-US', {
+          weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true
+        });
+        subEl.textContent = `${t('try_after')} ${timeStr} (${ngw.temp.toFixed(0)}°C, ${ngw.humidity}%)`;
+      } else {
+        subEl.textContent = '';
+      }
+    }
+
+    function renderWarnings(warnings) {
+      const container = document.getElementById('warnings-container');
+      container.innerHTML = '';
+      warnings.forEach(w => {
+        const div = document.createElement('div');
+        div.className = 'warning-banner' + (w.type === 'danger' ? ' danger' : '');
+        div.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>${w.text}</span>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function renderBestWindow(result) {
+      const card = document.getElementById('best-window-card');
+      const content = document.getElementById('best-window-content');
+      card.style.display = '';
+
+      if (result.level === 'bad' && result.nextGoodWindow) {
+        // Bad conditions: show next good window prominently
+        const ngw = result.nextGoodWindow;
+        const timeStr = ngw.time.toLocaleString(currentLang === 'ko' ? 'ko-KR' : 'en-US', {
+          weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true
+        });
+        content.innerHTML = `
+          <div class="best-window">
+            <div class="best-window-icon later">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="best-window-text">
+              <div class="best-window-label">${t('next_good_window')}</div>
+              <div class="best-window-time">${timeStr}</div>
+              <div class="best-window-detail">${ngw.temp.toFixed(0)}°C, ${t('humidity')} ${ngw.humidity}%</div>
+            </div>
+          </div>
+        `;
+      } else if (result.level === 'bad') {
+        // Bad conditions but no good window found in 36 hours
+        content.innerHTML = `
+          <div class="best-window">
+            <div class="best-window-icon later">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="best-window-text">
+              <div class="best-window-label">${t('next_good_window')}</div>
+              <div class="best-window-time">${currentLang === 'ko' ? '36시간 내 좋은 시간 없음' : 'No good window in next 36 hours'}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        // Conditions are OK: show when the best time is
+        const bw = result.bestWindowInfo;
+        if (bw.isNow) {
+          content.innerHTML = `
+            <div class="best-window">
+              <div class="best-window-icon now">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <div class="best-window-text">
+                <div class="best-window-label">${t('best_time')}</div>
+                <div class="best-window-time">${t('now')}</div>
+                <div class="best-window-detail">${bw.temp.toFixed(0)}°C, ${t('humidity')} ${bw.humidity}%, ${t('wind')} ${bw.wind.toFixed(0)}km/h</div>
+              </div>
+            </div>
+          `;
+        } else {
+          const timeStr = formatTime(bw.time);
+          content.innerHTML = `
+            <div class="best-window">
+              <div class="best-window-icon later">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="best-window-text">
+                <div class="best-window-label">${t('best_time')}</div>
+                <div class="best-window-time">${timeStr}</div>
+                <div class="best-window-detail">${bw.temp.toFixed(0)}°C, ${t('humidity')} ${bw.humidity}%, ${t('wind')} ${bw.wind.toFixed(0)}km/h</div>
+              </div>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function renderWeatherGrid(idx) {
+      const h = weatherData.hourly;
+      const grid = document.getElementById('weather-grid');
+
+      const items = [
+        { label: t('temp'), value: `${h.temperature_2m[idx].toFixed(0)}`, unit: '°C',
+          status: h.temperature_2m[idx] >= 20 ? 'good' : h.temperature_2m[idx] >= 10 ? 'caution' : 'bad' },
+        { label: t('humidity'), value: `${h.relative_humidity_2m[idx]}`, unit: '%',
+          status: h.relative_humidity_2m[idx] < 55 ? 'good' : h.relative_humidity_2m[idx] < 70 ? 'caution' : 'bad' },
+        { label: t('wind'), value: `${h.wind_speed_10m[idx].toFixed(0)}`, unit: 'km/h',
+          status: h.wind_speed_10m[idx] >= 10 ? 'good' : h.wind_speed_10m[idx] >= 5 ? 'caution' : 'bad' },
+        { label: t('uv'), value: `${(h.uv_index[idx] || 0).toFixed(1)}`, unit: '',
+          status: (h.uv_index[idx] || 0) >= 3 ? 'good' : (h.uv_index[idx] || 0) >= 1 ? 'caution' : 'bad' },
+        { label: t('rain_chance'), value: `${h.precipitation_probability[idx] || 0}`, unit: '%',
+          status: (h.precipitation_probability[idx] || 0) < 20 ? 'good' : (h.precipitation_probability[idx] || 0) < 50 ? 'caution' : 'bad' },
+      ];
+
+      // Add dust if available
+      if (airQualityData) {
+        const aqIdx = idx < airQualityData.hourly.pm2_5.length ? idx : 0;
+        const pm25 = airQualityData.hourly.pm2_5[aqIdx] || 0;
+        items.push({
+          label: t('pm25'),
+          value: `${pm25.toFixed(0)}`,
+          unit: 'ug/m3',
+          status: pm25 < 15 ? 'good' : pm25 < 35 ? 'caution' : 'bad'
+        });
+      }
+
+      grid.innerHTML = items.map(it => `
+        <div class="weather-item">
+          <div class="label">${it.label}</div>
+          <div class="value">
+            <span class="status-dot dot-${it.status}"></span>
+            ${it.value}
+            <span class="unit">${it.unit}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDryingEstimate(result) {
+      const container = document.getElementById('drying-estimate');
+      const dryByTime = new Date(Date.now() + result.dryMinutes * 60000);
+      const bestIdx = findBestDryingWindow();
+      const bestTime = new Date(weatherData.hourly.time[bestIdx]);
+      const now = new Date();
+      const isBestNow = Math.abs(bestTime - now) < 3600000;
+
+      container.innerHTML = `
+        <div>
+          <div class="drying-time-big">${formatDryTime(result.dryMinutes)}</div>
+        </div>
+        <div class="drying-details">
+          <strong>${t('dry_by')}</strong> ${formatTime(dryByTime)}<br>
+          <strong>${t('best_time')}:</strong> ${isBestNow ? t('now') + ' (' + formatTime(now) + ')' : formatTime(bestTime)}
+        </div>
+      `;
+    }
+
+    function renderItemSelector() {
+      const container = document.getElementById('item-selector');
+      container.innerHTML = ITEM_TYPES.map(item => `
+        <button class="item-btn ${selectedItem === item.id ? 'active' : ''}"
+                onclick="selectItem('${item.id}')"
+                aria-pressed="${selectedItem === item.id}"
+                aria-label="${t(item.id)}">
+          ${ITEM_ICONS[item.icon]}
+          <span>${t(item.id)}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectItem(id) {
+      selectedItem = id;
+      localStorage.setItem('dryday-item', id);
+      renderAll();
+    }
+
+    function renderForecast(currentIdx) {
+      const container = document.getElementById('forecast-row');
+      const h = weatherData.hourly;
+      const now = new Date();
+      const currentHour = now.getHours();
+
+      let html = '';
+      // Show from current hour to +18 hours
+      for (let i = currentIdx; i < Math.min(currentIdx + 18, h.time.length); i++) {
+        const time = new Date(h.time[i]);
+        const hour = time.getHours();
+        const rainProb = h.precipitation_probability[i] || 0;
+        const hasRain = rainProb >= 50 || (h.precipitation[i] || 0) > 0.5;
+        const isNow = i === currentIdx;
+        const weatherIcon = getWeatherIcon(h.weather_code[i], h.is_day[i]);
+
+        html += `
+          <div class="forecast-hour ${hasRain ? 'rain-risk' : ''} ${isNow ? 'current-hour' : ''}">
+            <div class="hour-label">${isNow ? t('now') : hour + ':00'}</div>
+            <div class="hour-icon">${weatherIcon}</div>
+            <div class="hour-temp">${h.temperature_2m[i].toFixed(0)}°</div>
+            ${rainProb > 0 ? `<div class="hour-rain">${rainProb}%</div>` : ''}
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderAirQuality(idx) {
+      const container = document.getElementById('air-quality-body');
+      if (!airQualityData) {
+        container.innerHTML = '<div style="color:var(--muted-fg);font-size:0.85rem;">Air quality data unavailable</div>';
+        return;
+      }
+
+      const aqIdx = idx < airQualityData.hourly.us_aqi.length ? idx : 0;
+      const aqi = airQualityData.hourly.us_aqi[aqIdx] || 0;
+      const pm25 = airQualityData.hourly.pm2_5[aqIdx] || 0;
+      const pm10 = airQualityData.hourly.pm10[aqIdx] || 0;
+      const dust = airQualityData.hourly.dust[aqIdx] || 0;
+
+      let aqiLabel, aqiColor;
+      if (aqi <= 50) { aqiLabel = t('aqi_good'); aqiColor = '#059669'; }
+      else if (aqi <= 100) { aqiLabel = t('aqi_moderate'); aqiColor = '#D97706'; }
+      else if (aqi <= 150) { aqiLabel = t('aqi_unhealthy_sensitive'); aqiColor = '#EA580C'; }
+      else if (aqi <= 200) { aqiLabel = t('aqi_unhealthy'); aqiColor = '#DC2626'; }
+      else if (aqi <= 300) { aqiLabel = t('aqi_very_unhealthy'); aqiColor = '#7C2D12'; }
+      else { aqiLabel = t('aqi_hazardous'); aqiColor = '#4C0519'; }
+
+      const pct = Math.min(aqi / 300 * 100, 100);
+
+      container.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-size:1.3rem;font-weight:700;color:${aqiColor};">${aqi}</span>
+          <span style="font-size:0.85rem;font-weight:600;color:${aqiColor};">${aqiLabel}</span>
+        </div>
+        <div class="aqi-bar">
+          <div class="aqi-fill" style="width:${pct}%;background:${aqiColor};"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;">
+          <div class="weather-item">
+            <div class="label">${t('pm25')}</div>
+            <div class="value">${pm25.toFixed(0)} <span class="unit">ug/m3</span></div>
+          </div>
+          <div class="weather-item">
+            <div class="label">${t('pm10')}</div>
+            <div class="value">${pm10.toFixed(0)} <span class="unit">ug/m3</span></div>
+          </div>
+          <div class="weather-item">
+            <div class="label">${currentLang === 'ko' ? '황사' : 'Dust'}</div>
+            <div class="value">${dust.toFixed(0)} <span class="unit">ug/m3</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLastUpdated() {
+      const el = document.getElementById('last-updated');
+      const now = new Date();
+      el.textContent = `${t('updated')} ${formatTime(now)}`;
+    }
+
+    // =================== DRYER ===================
+    let dryerInterval = null;
+    let dryerSeconds = 0;
+    let dryerDoneByTime = null;
+    let dryerState = 'idle'; // idle | running | done
+
+    // Restore dryer state from localStorage if page reloaded
+    function restoreDryerState() {
+      const saved = localStorage.getItem('dryday-dryer');
+      if (!saved) return;
+      try {
+        const data = JSON.parse(saved);
+        const doneBy = new Date(data.doneBy);
+        const remaining = Math.round((doneBy - Date.now()) / 1000);
+        if (remaining > 0) {
+          dryerDoneByTime = doneBy;
+          dryerSeconds = remaining;
+          dryerState = 'running';
+          startDryerCountdown();
+          showDryerState('running');
+        } else {
+          // Timer expired while page was closed
+          localStorage.removeItem('dryday-dryer');
+          dryerState = 'done';
+          showDryerState('done');
+          dryerFinished();
+        }
+      } catch (e) {
+        localStorage.removeItem('dryday-dryer');
+      }
+    }
+
+    function startDry() {
+      const currentIdx = getCurrentHourIndex();
+      const result = getVerdict(currentIdx);
+      dryerSeconds = result.dryMinutes * 60;
+      dryerDoneByTime = new Date(Date.now() + dryerSeconds * 1000);
+      dryerState = 'running';
+
+      // Save to localStorage so it persists across page reloads
+      localStorage.setItem('dryday-dryer', JSON.stringify({ doneBy: dryerDoneByTime.toISOString() }));
+
+      // Ask for notification permission
+      if ('Notification' in window && Notification.permission === 'default') {
+        document.getElementById('notif-prompt').style.display = 'flex';
+      }
+
+      startDryerCountdown();
+      showDryerState('running');
+    }
+
+    function startDryerCountdown() {
+      clearInterval(dryerInterval);
+      renderDryerTimer();
+      dryerInterval = setInterval(() => {
+        dryerSeconds--;
+        renderDryerTimer();
+        if (dryerSeconds <= 0) {
+          clearInterval(dryerInterval);
+          dryerState = 'done';
+          localStorage.removeItem('dryday-dryer');
+          showDryerState('done');
+          dryerFinished();
+        }
+      }, 1000);
+    }
+
+    function cancelDry() {
+      clearInterval(dryerInterval);
+      dryerState = 'idle';
+      dryerSeconds = 0;
+      dryerDoneByTime = null;
+      localStorage.removeItem('dryday-dryer');
+      showDryerState('idle');
+    }
+
+    function resetDry() {
+      dryerState = 'idle';
+      showDryerState('idle');
+    }
+
+    function showDryerState(state) {
+      document.getElementById('dryer-idle').style.display = state === 'idle' ? '' : 'none';
+      document.getElementById('dryer-running').style.display = state === 'running' ? '' : 'none';
+      document.getElementById('dryer-done').style.display = state === 'done' ? '' : 'none';
+
+      if (state === 'running' && dryerDoneByTime) {
+        document.getElementById('dryer-done-by').innerHTML =
+          `<strong>${t('done_by')}</strong> ${formatTime(dryerDoneByTime)}`;
+      }
+    }
+
+    function renderDryerTimer() {
+      const el = document.getElementById('timer-display');
+      const hrs = Math.floor(dryerSeconds / 3600);
+      const mins = Math.floor((dryerSeconds % 3600) / 60);
+      const secs = dryerSeconds % 60;
+      el.textContent = `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+    }
+
+    function renderDryerHint(result) {
+      const hint = document.getElementById('dryer-hint');
+      if (!hint || dryerState !== 'idle') return;
+      const dryByTime = new Date(Date.now() + result.dryMinutes * 60000);
+      hint.innerHTML = `${t('dryer_hint')} ${formatDryTime(result.dryMinutes)} (${t('done_by').toLowerCase()} ${formatTime(dryByTime)})`;
+    }
+
+    function dryerFinished() {
+      // Browser notification
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(t('app_title'), {
+          body: t('laundry_done'),
+          tag: 'dryday-done',
+          requireInteraction: true,
+        });
+      }
+      // Alarm sound
+      playAlarm();
+    }
+
+    function playAlarm() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const playChime = (delay) => {
+          [523, 659, 784, 1047].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = freq;
+            osc.type = 'sine';
+            const t = ctx.currentTime + delay + i * 0.3;
+            gain.gain.setValueAtTime(0.3, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+            osc.start(t);
+            osc.stop(t + 0.5);
+          });
+        };
+        playChime(0);
+        playChime(2);
+        playChime(4);
+      } catch (e) {
+        // Web Audio not supported
+      }
+    }
+
+    function requestNotifPermission() {
+      if ('Notification' in window) {
+        Notification.requestPermission().then(() => {
+          document.getElementById('notif-prompt').style.display = 'none';
+        });
+      }
+    }
+
+    // =================== REFRESH ===================
+    async function refreshData() {
+      const btn = document.getElementById('refresh-btn');
+      btn.classList.add('spinning');
+
+      try {
+        await fetchWeatherData();
+        renderAll();
+      } catch (e) {
+        console.error('Refresh failed:', e);
+      } finally {
+        btn.classList.remove('spinning');
+      }
+    }
+
+    // =================== INIT ===================
+    async function init() {
+      applyLang();
+
+      // Check notification permission
+      if ('Notification' in window && Notification.permission === 'default') {
+        // Will show prompt when timer starts
+      }
+
+      try {
+        await fetchWeatherData();
+        renderAll();
+        restoreDryerState();
+      } catch (e) {
+        console.error('Failed to load data:', e);
+        document.getElementById('loading-state').innerHTML = `
+          <div class="card">
+            <div class="error-state" style="padding:32px 20px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              <div style="font-weight:600;margin-bottom:8px;">${t('error_title')}</div>
+              <button class="btn btn-primary" onclick="init()">${t('error_retry')}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Auto-refresh every 15 minutes
+      setInterval(refreshData, 15 * 60 * 1000);
+    }
+
+    init();
+
+    // Register service worker for PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
