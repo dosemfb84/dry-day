@@ -2,7 +2,7 @@
   "name": "Dry Day - Laundry Drying Guide",
   "short_name": "Dry Day",
   "description": "Weather-based laundry drying guide for Songbuk-gu, Seoul",
-  "start_url": "/index.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#F0F9FF",
   "theme_color": "#0284C7",
